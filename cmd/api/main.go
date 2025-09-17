@@ -1,6 +1,8 @@
 package main
 
 import (
+	"twitter-poc/internal/repository/memory"
+	"twitter-poc/internal/service"
 	"twitter-poc/internal/utils"
 )
 
@@ -11,11 +13,121 @@ func main() {
 	// Initialize logger
 	logger := utils.NewDefaultLogger()
 	
+	// Initialize performance monitor
+	perfMonitor := utils.NewPerformanceMonitor(logger)
+	
 	logger.Info("Starting Twitter POC API server...")
 	logger.Info("Port: %s", config.Port)
 	logger.Info("Environment: %s", config.Environment)
 	logger.Info("Log Level: %s", config.LogLevel)
 	
-	// TODO: Initialize repositories, services, and HTTP handlers in future sprints
-	logger.Info("Server setup complete - ready for Sprint 2 implementation")
+	// Initialize repositories
+	logger.Info("Initializing repositories...")
+	tweetRepo := memory.NewMemoryTweetRepository(logger)
+	followRepo := memory.NewMemoryFollowRepository(logger)
+	
+	repositories := service.NewRepositoryManager(tweetRepo, followRepo)
+	logger.Info("Repositories initialized successfully")
+	
+	// Initialize services with dependency injection
+	logger.Info("Initializing services...")
+	serviceFactory := service.NewServiceFactory(repositories)
+	services := serviceFactory.CreateAllServices(logger)
+	
+	logger.Info("Services initialized successfully")
+	logger.Info("- Tweet Service: %T", services.TweetService)
+	logger.Info("- Follow Service: %T", services.FollowService)
+	logger.Info("- Timeline Service: %T", services.TimelineService)
+	
+	// Log initial performance stats
+	perfMonitor.LogStats()
+	
+	// Demonstrate basic functionality
+	demonstrateSystemFunctionality(services, logger)
+	
+	logger.Info("Sprint 2 implementation complete - ready for Sprint 3 (HTTP handlers)")
+}
+
+// demonstrateSystemFunctionality shows that all services work correctly
+func demonstrateSystemFunctionality(services *service.ServiceManager, logger *utils.Logger) {
+	logger.Info("=== Demonstrating System Functionality ===")
+	
+	// Create some test users
+	user1 := "user_test_1"
+	user2 := "user_test_2"
+	user3 := "user_test_3"
+	
+	// Create some tweets
+	logger.Info("Creating test tweets...")
+	tweet1, err := services.TweetService.CreateTweet(user1, "Hello Twitter! This is my first tweet.")
+	if err != nil {
+		logger.Error("Failed to create tweet 1: %v", err)
+		return
+	}
+	logger.Info("Created tweet: %s", tweet1.ID)
+	
+	tweet2, err := services.TweetService.CreateTweet(user2, "Building a Twitter clone in Go is fun!")
+	if err != nil {
+		logger.Error("Failed to create tweet 2: %v", err)
+		return
+	}
+	logger.Info("Created tweet: %s", tweet2.ID)
+	
+	tweet3, err := services.TweetService.CreateTweet(user3, "Sprint 2 is almost complete!")
+	if err != nil {
+		logger.Error("Failed to create tweet 3: %v", err)
+		return
+	}
+	logger.Info("Created tweet: %s", tweet3.ID)
+	
+	// Test follow relationships
+	logger.Info("Testing follow relationships...")
+	err = services.FollowService.FollowUser(user1, user2)
+	if err != nil {
+		logger.Error("Failed to create follow relationship: %v", err)
+		return
+	}
+	logger.Info("User %s now follows %s", user1, user2)
+	
+	err = services.FollowService.FollowUser(user1, user3)
+	if err != nil {
+		logger.Error("Failed to create follow relationship: %v", err)
+		return
+	}
+	logger.Info("User %s now follows %s", user1, user3)
+	
+	// Test timeline generation
+	logger.Info("Generating timeline for user %s...", user1)
+	timeline, err := services.TimelineService.GetTimeline(user1, 10)
+	if err != nil {
+		logger.Error("Failed to generate timeline: %v", err)
+		return
+	}
+	logger.Info("Timeline contains %d tweets", len(timeline))
+	
+	for i, tweet := range timeline {
+		content := tweet.Content
+		if len(content) > 50 {
+			content = content[:50] + "..."
+		}
+		logger.Info("Timeline[%d]: %s - %s", i+1, tweet.UserID, content)
+	}
+	
+	// Test follow stats
+	following, followers, err := services.FollowService.GetFollowStats(user1)
+	if err != nil {
+		logger.Error("Failed to get follow stats: %v", err)
+		return
+	}
+	logger.Info("User %s: following %d, followers %d", user1, following, followers)
+	
+	// Test user timeline
+	userTweets, err := services.TimelineService.GetUserTimeline(user2, 10)
+	if err != nil {
+		logger.Error("Failed to get user timeline: %v", err)
+		return
+	}
+	logger.Info("User %s has %d tweets", user2, len(userTweets))
+	
+	logger.Info("=== System demonstration complete ===")
 }
