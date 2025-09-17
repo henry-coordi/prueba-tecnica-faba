@@ -1,10 +1,10 @@
 # Sprint 2: Data Layer & Core Services
 
 **Duration:** Week 2  
-**Objective:** Implement in-memory data storage and core business services with thread-safe operations
+**Objective:** Implement in-memory data storage and core business services
 
 ## Sprint Goals
-- Implement thread-safe in-memory repositories
+- Implement in-memory repositories
 - Create core business services with validation logic
 - Establish service layer patterns and dependency injection
 - Implement ID generation and timestamp management
@@ -15,15 +15,13 @@
 - [ ] Create `MemoryTweetRepository` struct in `internal/repository/memory/`:
   - `tweets map[string]*Tweet` for primary storage
   - `byUser map[string][]*Tweet` for user-based indexing
-  - `sync.RWMutex` for thread safety
 - [ ] Implement `TweetRepository` interface methods:
-  - [ ] `Create()`: Add tweet with thread-safe write lock
-  - [ ] `GetByID()`: Retrieve single tweet with read lock
+  - [ ] `Create()`: Add tweet to storage
+  - [ ] `GetByID()`: Retrieve single tweet
   - [ ] `GetByUserIDs()`: Aggregate tweets from multiple users
   - [ ] `GetByUserID()`: Get user's tweets with pagination
 - [ ] Create `MemoryFollowRepository` struct:
   - `following map[string]map[string]bool` for follower->following relationships
-  - `sync.RWMutex` for concurrent access
 - [ ] Implement `FollowRepository` interface methods:
   - [ ] `Follow()`: Create follow relationship with duplicate prevention
   - [ ] `Unfollow()`: Remove follow relationship safely
@@ -93,24 +91,22 @@
   - [ ] Length validation
   - [ ] Required field validation
 
-### Concurrency & Performance
+### Performance
 - [ ] Optimize memory repository operations:
-  - [ ] Use read locks for queries
-  - [ ] Minimize lock duration
   - [ ] Pre-sort user tweet slices for performance
 - [ ] Add basic performance monitoring:
   - [ ] Log operation durations
   - [ ] Track memory usage patterns
 
 ## Acceptance Criteria
-- ✅ All repository implementations are thread-safe
+- ✅ All repository implementations work correctly
 - ✅ Services enforce business rules correctly
 - ✅ Tweet character limit (280) is enforced
 - ✅ Self-following is prevented
 - ✅ Timeline aggregates tweets from followed users only
 - ✅ All services use dependency injection
 - ✅ Data persists correctly in memory structures
-- ✅ Concurrent operations don't cause data races
+- ✅ Operations complete successfully
 
 ## Dependencies & Blockers
 - **Requires:** Sprint 1 completion (domain entities and interfaces)
@@ -121,11 +117,11 @@
 - Memory repositories: 2 days
 - Core services: 2 days
 - ID generation & utilities: 0.5 day
-- Concurrency optimization: 0.5 day
+- Performance optimization: 0.5 day
 
 ## Sprint Review Notes
-- Focus on thread safety - use race detector during testing
+- Focus on simple, working implementations
 - Keep services thin - business logic only
 - Ensure proper error propagation from repository layer
-- Test concurrent access patterns manually
+- Test basic functionality manually
 - Memory usage should be reasonable for POC scale

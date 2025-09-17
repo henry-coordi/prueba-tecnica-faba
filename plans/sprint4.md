@@ -35,8 +35,7 @@
 - [ ] Create repository unit tests with mocks:
   - [ ] Use `mockgen` to generate repository mocks
   - [ ] Test all CRUD operations
-  - [ ] Test concurrent access patterns
-  - [ ] Verify thread-safety with race detector
+  - [ ] Test basic repository operations
 
 ### Integration Testing
 - [ ] Set up integration test framework:
@@ -63,7 +62,7 @@
 - [ ] Create end-to-end workflow tests:
   - [ ] Full user journey: create tweet -> follow -> view timeline
   - [ ] Multi-user interaction scenarios
-  - [ ] Concurrent operations testing
+  - [ ] Basic operations testing
 
 ### Mock Generation & Test Infrastructure
 - [ ] Set up `mockgen` for interface mocking:
@@ -134,15 +133,15 @@
 - [ ] Add basic performance tests:
   - [ ] Benchmark critical paths (tweet creation, timeline)
   - [ ] Memory usage profiling
-  - [ ] Concurrent request handling
+  - [ ] Basic request handling
 - [ ] Create load testing scenarios:
   - [ ] High-frequency tweet creation
   - [ ] Timeline generation under load
-  - [ ] Concurrent follow/unfollow operations
+  - [ ] Follow/unfollow operations under load
 - [ ] Performance optimization:
   - [ ] Profile memory allocations
   - [ ] Optimize hot paths
-  - [ ] Reduce lock contention
+  - [ ] Optimize critical paths
 
 ### Production Readiness
 - [ ] Add graceful shutdown handling:
@@ -170,7 +169,7 @@
 - [ ] Run comprehensive test suite:
   - [ ] All unit tests pass
   - [ ] All integration tests pass
-  - [ ] Race detector reports no issues
+  - [ ] No runtime errors detected
   - [ ] Memory leak detection
 - [ ] Validate Docker deployment:
   - [ ] Image builds successfully
@@ -189,7 +188,7 @@
 - ✅ API responds to all endpoints in containerized environment
 - ✅ Graceful shutdown works correctly
 - ✅ Health checks return appropriate status
-- ✅ All tests pass with race detector enabled
+- ✅ All tests pass consistently
 - ✅ Documentation covers all endpoints with examples
 - ✅ Performance meets acceptable thresholds
 - ✅ Application follows security best practices
