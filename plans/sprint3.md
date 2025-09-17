@@ -140,7 +140,7 @@
 - ✅ Consistent JSON response format across endpoints
 - ✅ User context middleware extracts and validates user IDs
 - ✅ Error responses follow consistent format
-- ✅ API handles multiple requests correctly
+- ✅ API handles concurrent requests safely
 - ✅ Server starts and shuts down gracefully
 - ✅ All endpoints respect the 280-character tweet limit
 - ✅ Timeline returns tweets from followed users only
@@ -161,7 +161,7 @@
 - Test each endpoint manually with curl/Postman
 - Verify middleware chain works correctly
 - Test error scenarios (invalid input, missing headers)
-- Check basic request handling
+- Check concurrent request handling
 - Validate JSON response formats
 
 ## Sprint Review Notes
