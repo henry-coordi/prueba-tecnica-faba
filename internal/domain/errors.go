@@ -2,34 +2,60 @@ package domain
 
 import "errors"
 
+// Custom error types for HTTP handling
+type ValidationError struct {
+	Type    string
+	Message string
+}
+
+func (e *ValidationError) Error() string {
+	return e.Message
+}
+
+type NotFoundError struct {
+	Message string
+}
+
+func (e *NotFoundError) Error() string {
+	return e.Message
+}
+
+type ConflictError struct {
+	Message string
+}
+
+func (e *ConflictError) Error() string {
+	return e.Message
+}
+
 // Tweet related errors
 var (
-	ErrEmptyTweet      = errors.New("tweet content cannot be empty")
-	ErrTweetTooLong    = errors.New("tweet content exceeds maximum length")
-	ErrInvalidTweetID  = errors.New("invalid tweet ID")
-	ErrTweetNotFound   = errors.New("tweet not found")
+	ErrEmptyTweet      = &ValidationError{Type: "content_empty", Message: "tweet content cannot be empty"}
+	ErrTweetTooLong    = &ValidationError{Type: "content_too_long", Message: "tweet content exceeds maximum length"}
+	ErrInvalidTweetID  = &ValidationError{Type: "invalid_tweet_id", Message: "invalid tweet ID"}
+	ErrTweetNotFound   = &NotFoundError{Message: "tweet not found"}
 )
 
 // User related errors
 var (
-	ErrInvalidUserID = errors.New("invalid user ID")
+	ErrInvalidUserID = &ValidationError{Type: "invalid_user_id", Message: "invalid user ID"}
 )
 
 // Follow related errors
 var (
-	ErrInvalidFollowerID   = errors.New("invalid follower ID")
-	ErrInvalidFollowingID  = errors.New("invalid following ID")
-	ErrSelfFollow          = errors.New("users cannot follow themselves")
-	ErrFollowNotFound      = errors.New("follow relationship not found")
-	ErrAlreadyFollowing    = errors.New("already following this user")
-	ErrNotFollowing        = errors.New("not following this user")
+	ErrInvalidFollowerID   = &ValidationError{Type: "invalid_user_id", Message: "invalid follower ID"}
+	ErrInvalidFollowingID  = &ValidationError{Type: "invalid_user_id", Message: "invalid following ID"}
+	ErrSelfFollow          = &ValidationError{Type: "self_follow", Message: "users cannot follow themselves"}
+	ErrFollowNotFound      = &NotFoundError{Message: "follow relationship not found"}
+	ErrAlreadyFollowing    = &ConflictError{Message: "already following this user"}
+	ErrNotFollowing        = &ConflictError{Message: "not following this user"}
 )
 
 // General errors
 var (
-	ErrInvalidTimestamp = errors.New("invalid timestamp")
-	ErrInvalidLimit     = errors.New("invalid limit parameter")
-	ErrInvalidOffset    = errors.New("invalid offset parameter")
+	ErrInvalidTimestamp = &ValidationError{Type: "invalid_timestamp", Message: "invalid timestamp"}
+	ErrInvalidLimit     = &ValidationError{Type: "invalid_limit", Message: "invalid limit parameter"}
+	ErrInvalidOffset    = &ValidationError{Type: "invalid_offset", Message: "invalid offset parameter"}
 )
 
 // Repository errors

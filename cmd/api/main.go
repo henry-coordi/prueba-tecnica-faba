@@ -1,6 +1,13 @@
 package main
 
 import (
+	"context"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+	"twitter-poc/internal/handler"
 	"twitter-poc/internal/repository/memory"
 	"twitter-poc/internal/service"
 	"twitter-poc/internal/utils"
@@ -45,7 +52,46 @@ func main() {
 	// Demonstrate basic functionality
 	demonstrateSystemFunctionality(services, logger)
 	
-	logger.Info("Sprint 2 implementation complete - ready for Sprint 3 (HTTP handlers)")
+	// Initialize HTTP router
+	logger.Info("Initializing HTTP router...")
+	router := handler.NewRouter(services, logger)
+	
+	// Create HTTP server
+	server := &http.Server{
+		Addr:         ":" + config.Port,
+		Handler:      router,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  60 * time.Second,
+	}
+	
+	// Start server in a goroutine
+	serverErrors := make(chan error, 1)
+	go func() {
+		logger.Info("HTTP server starting on port %s", config.Port)
+		serverErrors <- server.ListenAndServe()
+	}()
+	
+	// Wait for interrupt signal to gracefully shutdown the server
+	shutdown := make(chan os.Signal, 1)
+	signal.Notify(shutdown, os.Interrupt, syscall.SIGTERM)
+	
+	select {
+	case err := <-serverErrors:
+		logger.Error("Server error: %v", err)
+	case sig := <-shutdown:
+		logger.Info("Received signal %v, starting graceful shutdown...", sig)
+		
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		
+		if err := server.Shutdown(ctx); err != nil {
+			logger.Error("Graceful shutdown failed: %v", err)
+			server.Close()
+		}
+		
+		logger.Info("Server stopped")
+	}
 }
 
 // demonstrateSystemFunctionality shows that all services work correctly
